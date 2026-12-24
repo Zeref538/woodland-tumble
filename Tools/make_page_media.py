@@ -1,8 +1,10 @@
 """Packs the game's own art into docs/media for the download page. Run from the repo root.
 
-For gameplay.gif, record a match first (see Assets/Editor/RecordMatch.cs), then pass
-the first and last picture to keep: python Tools/make_page_media.py 45 127
+For match.mp4 (the page) and gameplay.gif (the README), record a match first (see
+Assets/Editor/RecordMatch.cs), then pass the first and last picture to keep. The video
+needs ffmpeg on the PATH: python Tools/make_page_media.py 120 398
 """
+import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -40,10 +42,16 @@ def sheet(fighter):
 
 
 def gameplay(first, last, width=576):
-    """The recorder saves 10 pictures a second; one shared palette keeps the colours steady."""
+    """The recorder saves 30 pictures a second. The video keeps them all, the GIF every third."""
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "30", "-start_number", str(first),
+                    "-i", "Build/recording/%04d.png", "-frames:v", str(last - first + 1), "-c:v", "libx264",
+                    "-crf", "29", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                    str(OUT / "match.mp4")], check=True)
+    save(Image.open(f"Build/recording/{first:04d}.png").convert("RGB"), "match.webp", quality=80)
+    # One shared palette keeps the GIF's colours steady.
     size = (width, width * 9 // 16)
     frames = [Image.open(f"Build/recording/{i:04d}.png").convert("RGB").resize(size, Image.LANCZOS)
-              for i in range(first, last + 1)]
+              for i in range(first, last + 1, 3)]
     for before, now in zip(frames, frames[1:]):
         # Pixels that barely changed keep their old colour, which makes the file about 15% smaller.
         change = ImageChops.difference(before, now).split()
@@ -71,23 +79,18 @@ if __name__ == "__main__":
     save(Image.open(ART / "Arcade/BattleBackdrop.png"), "hero.webp", quality=82)
     logo = Image.open(ART / "Arcade/TitleLogo.png")
     save(logo.crop(logo.getbbox()), "logo.webp", 900, quality=88)
-    brush = Image.open(ART / "Arcade/BrushBand.png")
-    save(brush.crop(brush.getbbox()), "brush.webp", 900, quality=80)
+    save(Image.open(ART / "Arcade/TitleBackdrop.png").convert("RGB"), "finale.webp", quality=82)
     for index, arena in enumerate(ARENAS):
-        picture = Image.open(ART / "Arcade/Maps" / f"{arena}.png")
-        save(picture, f"arena-{index}.webp", 1280, quality=78)
-        save(picture, f"arena-{index}-s.webp", 224, quality=80)
-    icons = Image.new("RGBA", (96 * 3, 96 * len(FIGHTERS)))
-    for row, name in enumerate(FIGHTERS):
+        save(Image.open(ART / "Arcade/Maps" / f"{arena}.png").convert("RGB"), f"arena-{index}.webp", quality=76)
+    for name in FIGHTERS:
         face = Image.open(ART / "SelectionV10/Portraits" / f"{name}.png").convert("RGBA")
-        save(face.crop(face.getbbox()), f"face-{name.lower()}.webp", 192, quality=84)
-        for column, skill in enumerate(("Punch", "Kick", "Special")):
-            icon = Image.open(ART / "UI/SkillIcons" / name / f"{skill}.png").convert("RGBA")
-            icons.paste(icon.resize((96, 96), Image.LANCZOS), (column * 96, row * 96))
-    save(icons, "icons.webp", quality=86)
+        # The square that fits inside the round portrait, so a roster tile has no empty corners.
+        edge = round(face.width * 0.15)
+        inside = face.crop((edge, edge, face.width - edge, face.height - edge)).convert("RGB")
+        save(inside, f"face-{name.lower()}.webp", 420, quality=80)
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(lambda name: save(sheet(name), f"{name.lower()}.webp", quality=84), FIGHTERS))
-    for name, shot in {"select": "CharacterSelect", "arena": "StageSelect", "fall": "Fall", "fight": "HUD"}.items():
+    for name, shot in {"select": "CharacterSelect", "arena": "StageSelect"}.items():
         save(Image.open(f"Documentation/RuneRumble-{shot}.png").convert("RGB"), f"shot-{name}.webp", quality=82)
     social = Image.open(ART / "Arcade/BattleBackdrop.png").convert("RGB").crop((0, 0, 1672, 878)).resize((1200, 630), Image.LANCZOS)
     badge = logo.crop(logo.getbbox()).resize((520, 334), Image.LANCZOS)

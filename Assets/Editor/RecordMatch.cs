@@ -6,8 +6,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 
-// Plays one scripted match with fake key presses and saves every 6th frame (10 a second).
-// The pictures become docs/media/gameplay.gif through Tools/make_page_media.py 45 127.
+// Plays one scripted match with fake key presses and saves every 2nd frame (30 a second).
+// The pictures become docs/media/match.mp4 and gameplay.gif through Tools/make_page_media.py 120 398.
 // Unity.exe -batchmode -silent-test -projectPath . -executeMethod RecordMatch.Run -logFile Build/record.log
 [InitializeOnLoad]
 static class RecordMatch
@@ -39,7 +39,7 @@ static class RecordMatch
 
         Scout ember = game.players[0], marin = game.players[1];
         InputSystem.QueueStateEvent(keyboard, new KeyboardState(Keys(game, ember, marin).ToArray()));
-        if (frame % 6 == 0) GameValidation.Capture($"{Folder}/{shot++:0000}.png");
+        if (frame % 2 == 0) GameValidation.Capture($"{Folder}/{shot++:0000}.png");
         if (frame % 60 == 0) Debug.Log($"RECORD shot {shot} hits {ember.HitsRemaining}/{marin.HitsRemaining} x {ember.Body.position.x:0.0}/{marin.Body.position.x:0.0} {(marin.Downed ? "down " : "")}{(marin.RingOutFalling ? "falling" : "")}");
         if (endFrame == 0 && marin.RingOutFalling) endFrame = frame + 210;
         if (frame == endFrame || frame > 3000) {
