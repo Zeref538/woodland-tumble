@@ -1761,7 +1761,7 @@ public static class GameValidation
         }
         Physics2D.SyncTransforms();
     }
-    static void Capture(string path,int width=1280,int height=720)
+    internal static void Capture(string path,int width=1280,int height=720)
     {
         if(SessionState.GetBool("Woodland.V81",false)){
             if(path.EndsWith("charge-2-v8.png"))path="Documentation/HUD-v8.1.png";

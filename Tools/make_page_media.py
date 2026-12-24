@@ -1,8 +1,13 @@
-"""Packs the game's own art into docs/media for the download page. Run from the repo root."""
+"""Packs the game's own art into docs/media for the download page. Run from the repo root.
+
+For gameplay.gif, record a match first (see Assets/Editor/RecordMatch.cs), then pass
+the first and last picture to keep: python Tools/make_page_media.py 45 127
+"""
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 ART = Path("Assets/Art")
 OUT = Path("docs/media")
@@ -34,7 +39,35 @@ def sheet(fighter):
     return page
 
 
+def gameplay(first, last, width=576):
+    """The recorder saves 10 pictures a second; one shared palette keeps the colours steady."""
+    size = (width, width * 9 // 16)
+    frames = [Image.open(f"Build/recording/{i:04d}.png").convert("RGB").resize(size, Image.LANCZOS)
+              for i in range(first, last + 1)]
+    for before, now in zip(frames, frames[1:]):
+        # Pixels that barely changed keep their old colour, which makes the file about 15% smaller.
+        change = ImageChops.difference(before, now).split()
+        still = ImageChops.lighter(ImageChops.lighter(*change[:2]), change[2]).point(lambda v: 255 * (v <= 10))
+        now.paste(before, mask=still)
+    sample = frames[:: max(1, len(frames) // 12)]
+    strip = Image.new("RGB", (width, size[1] * len(sample)))
+    for i, frame in enumerate(sample):
+        strip.paste(frame, (0, i * size[1]))
+    # Median cut spends nearly every colour on the big blue scene and turns orange hair brown,
+    # so 40 more colours come from max coverage, which looks for the extremes.
+    scene = strip.quantize(56, method=Image.Quantize.MEDIANCUT).getpalette()[:168]
+    bright = strip.quantize(40, method=Image.Quantize.MAXCOVERAGE).getpalette()[:120]
+    palette = Image.new("P", (1, 1))
+    palette.putpalette(scene + bright)
+    frames = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in frames]
+    times = [100] * (len(frames) - 1) + [1200]
+    frames[0].save(OUT / "gameplay.gif", save_all=True, append_images=frames[1:], duration=times, loop=0, disposal=1)
+
+
 if __name__ == "__main__":
+    if len(sys.argv) == 3:
+        gameplay(int(sys.argv[1]), int(sys.argv[2]))
+        sys.exit()
     save(Image.open(ART / "Arcade/BattleBackdrop.png"), "hero.webp", quality=82)
     logo = Image.open(ART / "Arcade/TitleLogo.png")
     save(logo.crop(logo.getbbox()), "logo.webp", 900, quality=88)
