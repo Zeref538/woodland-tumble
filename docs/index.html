@@ -121,8 +121,8 @@ footer{margin-top:clamp(4rem,9vw,7rem);padding-block:2rem;border-top:1px solid v
   <h1><img src="media/logo.webp" width="900" height="578" alt="Rune Rumble"></h1>
   <p class="slogan">Fight smart. Fall last.</p>
   <p>A 2D fighting game for one or two players on the same PC. Land five hits, then push your rival into the open manhole.</p>
-  <a class="get" href="@URL@">Download for Windows</a>
-  <p class="fine">Free. @SIZE@ zip, nothing to install. <a href="#run">How to run it</a></p>
+  <a class="get" href="https://github.com/Zeref538/woodland-tumble/releases/download/v12.0.0/RuneRumble-12.0.0-windows.zip">Download for Windows</a>
+  <p class="fine">Free. 222 MB zip, nothing to install. <a href="#run">How to run it</a></p>
  </div>
 </header>
 
@@ -154,9 +154,9 @@ footer{margin-top:clamp(4rem,9vw,7rem);padding-block:2rem;border-top:1px solid v
 
 <section class="wrap">
  <h2>What a match looks like</h2>
- <p>Recorded from the Windows build you download on this page.</p>
+ <p>Recorded in Unity from the same game code as the download.</p>
  <div class="shots">
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="media/shot-fight.webp"><img src="media/gameplay.gif" width="@GW@" height="@GH@" loading="lazy" alt="@GALT@"></picture>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="media/shot-fight.webp"><img src="media/gameplay.gif" width="576" height="324" loading="lazy" alt="Ember, down to one hit, lands the Phoenix Combo, floors Marin and wins with a kick into the open manhole."></picture>
   <img src="media/shot-select.webp" width="1280" height="720" loading="lazy" alt="Fighter select screen with eight face portraits">
   <img src="media/shot-arena.webp" width="1280" height="720" loading="lazy" alt="Arena select screen with six slanted arena pictures">
  </div>
@@ -203,7 +203,7 @@ footer{margin-top:clamp(4rem,9vw,7rem);padding-block:2rem;border-top:1px solid v
  <div>
   <h2>How to run it</h2>
   <ol>
-   <li><a href="@URL@">Download the zip</a> (@SIZE@).</li>
+   <li><a href="https://github.com/Zeref538/woodland-tumble/releases/download/v12.0.0/RuneRumble-12.0.0-windows.zip">Download the zip</a> (222 MB).</li>
    <li>Right-click it and choose <b>Extract All</b>. The game will not start from inside the zip.</li>
    <li>Open the new folder and double-click <code>RuneRumble.exe</code>.</li>
    <li>Windows may say it protected your PC, because the game has no paid signing certificate. Choose <b>More info</b>, then <b>Run anyway</b>.</li>
@@ -214,9 +214,9 @@ footer{margin-top:clamp(4rem,9vw,7rem);padding-block:2rem;border-top:1px solid v
   <p>It runs on 64-bit Windows only. There is no online play: two players share one PC. Two people with two controllers have not tested it yet, so tell me if a button feels wrong.</p>
   <h3 style="margin-top:1.6rem">Check the file</h3>
   <p>Run this in PowerShell, in your Downloads folder:</p>
-  <p><code>Get-FileHash @ZIP@</code></p>
+  <p><code>Get-FileHash RuneRumble-12.0.0-windows.zip</code></p>
   <p>It should print this SHA-256 code:</p>
-  <p><code>@SHA@</code></p>
+  <p><code>d847fe9048ce953cc9bb1713ae85c6dd41bca8a606c60ea868dd98ec63d331c8</code></p>
  </div>
 </section>
 </main>

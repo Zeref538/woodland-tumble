@@ -2,9 +2,9 @@
 
 A 2D fighting game for Windows, for one player against the computer or two players on one PC. Land five hits, then push your rival into the open manhole. Made in Unity with C#.
 
-**[Download for Windows](https://zeref538.github.io/woodland-tumble/)** (@SIZE@ zip, nothing to install)
+**[Download for Windows](https://zeref538.github.io/woodland-tumble/)** (222 MB zip, nothing to install)
 
-![Two fighters trading hits in a match](docs/media/gameplay.gif)
+![Ember lands an ultimate, floors Marin and wins with a kick into the open manhole](docs/media/gameplay.gif)
 
 | Pick a fighter | Pick an arena |
 |---|---|
