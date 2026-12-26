@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" data-view="plain">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rune Rumble case study: a fighting game where damage never ends a round</title>
+<meta name="description" content="How Rune Rumble works: five confirmed hits, a knockdown, and a push into an open manhole. Verified by 413 headless Unity checks, with the playtest gap stated plainly.">
+<link rel="canonical" href="https://zeref538.github.io/woodland-tumble/case-study.html">
+<meta name="theme-color" content="#07070f">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Rune Rumble case study: a fighting game where damage never ends a round">
+<meta property="og:description" content="Five confirmed hits, a knockdown, a push into the manhole. 413 headless Unity checks instead of a playtest.">
+<meta property="og:url" content="https://zeref538.github.io/woodland-tumble/case-study.html">
+<meta property="og:image" content="https://johnandrei.vercel.app/projects/runerumble/title.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rune Rumble case study">
+<meta name="twitter:description" content="A fighting game where damage never ends a round, verified by 413 headless Unity checks.">
+<meta name="twitter:image" content="https://johnandrei.vercel.app/projects/runerumble/title.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307070f'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' font-weight='700' fill='%23ff7a2e' text-anchor='middle'%3Ez%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Rune Rumble case study: a fighting game where damage never ends a round","author":{"@type":"Person","name":"John Andrei Martinez"},"datePublished":"2026-12-26","url":"https://zeref538.github.io/woodland-tumble/case-study.html","image":"https://johnandrei.vercel.app/projects/runerumble/title.jpg","about":{"@type":"VideoGame","name":"Rune Rumble","applicationCategory":"Game","operatingSystem":"Windows 64-bit"}}
+</script>
+<style>
+/* Rune Rumble's own identity: the page wears the game's colours, not the portfolio's.
+   Ink #07070f is the arena night sky, bone #f7f0dd the pixel highlight the sprites are
+   lit with, orange #ff7a2e the finisher flash. Light mode inverts ink and bone and keeps
+   the orange, because that one colour is what a reader recognises from the screenshots.
+   Display type is Archivo Black Italic, the same face the game's HUD words use, so the
+   section headings read like the comic hit words rather than like a report. */
+@font-face { font-family: Archivo; src: url(fonts/archivo.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Rumble; src: url(fonts/archivo-black-italic.woff2) format("woff2"); font-weight: 900; font-stretch: 62% 125%; font-style: italic; font-display: swap; }
+
+:root {
+  --paper: #f7f0dd; --card: #fffaf0; --sunk: #efe6cf;
+  --ink-1: #14121a; --ink-2: #4a4556; --ink-3: #76707f;
+  --rule: #ddd2b8; --rule-2: #c9bc9e;
+  --who: #c24a0d; --cool: #0f7b96;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #07070f; --card: #12121f; --sunk: #0c0c17;
+    --ink-1: #f7f0dd; --ink-2: #c3bfd0; --ink-3: #8c879c;
+    --rule: #2c2b40; --rule-2: #3c3a55;
+    --who: #ff7a2e; --cool: #2ed6ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink-1);
+  font: 400 17px/1.65 Archivo, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 800px; margin: 0 auto; padding: 0 22px; }
+
+.bar {
+  position: sticky; top: 0; z-index: 9; background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  display: flex; align-items: center; gap: 14px; padding: 12px 22px;
+}
+.brand { font-family: Rumble, Impact, sans-serif; font-size: 19px; letter-spacing: .01em; color: var(--ink-1); text-decoration: none; }
+.bar nav { margin-left: auto; display: flex; gap: 8px; }
+.tog {
+  font: 600 12px/1 Archivo, sans-serif; letter-spacing: .08em; text-transform: uppercase;
+  padding: 10px 13px; min-height: 40px; border: 1px solid var(--rule-2); background: transparent;
+  color: var(--ink-2); border-radius: 3px; cursor: pointer;
+}
+.tog:hover { color: var(--ink-1); border-color: var(--ink-3); }
+.tog:focus-visible { outline: 2px solid var(--who); outline-offset: 2px; }
+.tog[aria-pressed="true"] { background: var(--ink-1); color: var(--paper); border-color: var(--ink-1); }
+
+header.hero { padding: 54px 0 34px; border-bottom: 1px solid var(--rule); }
+h1 { font-family: Rumble, Impact, sans-serif; font-size: clamp(34px, 7vw, 58px); line-height: 1.02; margin: 0 0 16px; }
+.dek { font-size: 19px; color: var(--ink-2); margin: 0 0 22px; max-width: 34em; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 14px; color: var(--ink-3); }
+.facts b { color: var(--ink-1); font-weight: 600; }
+
+.panel-sec { padding: 40px 0; border-bottom: 1px solid var(--rule); }
+h2 { font-family: Rumble, Impact, sans-serif; font-size: clamp(23px, 4vw, 31px); line-height: 1.1; margin: 0 0 14px; }
+h3 { font-size: 16px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin: 28px 0 10px; }
+p { margin: 0 0 15px; max-width: 70ch; }
+ul { margin: 0 0 15px; padding-left: 20px; max-width: 70ch; }
+li { margin-bottom: 7px; }
+strong { font-weight: 600; }
+a { color: var(--who); }
+
+html[data-view="plain"] [data-mode="expert"], html[data-view="expert"] [data-mode="plain"] { display: none; }
+
+.card { background: var(--card); border: 1px solid var(--rule); border-radius: 4px; padding: 20px 22px; margin: 0 0 16px; }
+.card p:last-child, .card ul:last-child { margin-bottom: 0; }
+
+figure { margin: 22px 0; }
+figure img { width: 100%; height: auto; display: block; border: 1px solid var(--rule); border-radius: 4px; background: var(--sunk); }
+figcaption { font-size: 14px; color: var(--ink-3); margin-top: 8px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 0 0 16px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td code, p code, li code { font-size: .92em; overflow-wrap: anywhere; }
+@media (max-width: 560px) { table { font-size: 14px; } th, td { padding: 8px 6px; } }
+
+.chart { margin: 4px 0 20px; }
+.bar-row { display: grid; grid-template-columns: 150px 1fr 62px; gap: 12px; align-items: center; margin-bottom: 9px; font-size: 14px; }
+.bar-track { height: 10px; background: var(--sunk); border-radius: 5px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--who); border-radius: 5px; }
+.bar-row .n { text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .bar-row { grid-template-columns: 1fr 50px; } .bar-row .bar-track { grid-column: 1 / -1; order: 3; } }
+
+.closing { padding: 44px 0; }
+.cta { display: inline-block; font: 600 14px/1 Archivo, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+  padding: 15px 20px; min-height: 44px; background: var(--ink-1); color: var(--paper); text-decoration: none; border-radius: 3px; }
+.cta:hover { background: var(--who); color: #0b0b12; }
+.cta:focus-visible { outline: 2px solid var(--who); outline-offset: 3px; }
+.site-foot { border-top: 1px solid var(--rule); padding: 24px 0 44px; font-size: 14px; color: var(--ink-3); }
+.site-foot a { color: var(--ink-2); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel-sec > * { animation: rise .5s ease-out both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <a class="brand" href="index.html">RUNE RUMBLE</a>
+  <nav>
+    <button class="tog" id="t-plain" aria-pressed="true">Plain</button>
+    <button class="tog" id="t-expert" aria-pressed="false">Expert</button>
+  </nav>
+</div>
+
+<div class="wrap">
+
+<header class="hero">
+  <h1>Damage never ends a round</h1>
+  <p class="dek">Rune Rumble is a 2D fighting game for one PC. You cannot win it by hitting harder. You win by landing five clean hits, knocking your rival down, and pushing them into an open manhole before they stand back up.</p>
+  <div class="facts">
+    <span><b>Unity</b> 6000.5.10f1</span>
+    <span><b>C#</b> 5,965 lines, 9 files</span>
+    <span><b>Build</b> v12.0.0, Windows 64-bit</span>
+    <span><b>Checks</b> 413, headless</span>
+  </div>
+</header>
+
+<section class="panel-sec">
+  <h2 data-mode="plain">The problem with health bars</h2>
+  <h2 data-mode="expert">Win condition design: removing the damage race</h2>
+  <p data-mode="plain">In most two-player brawlers the better player wins by chipping a health bar down. The loser spends the last ten seconds knowing it is over and waiting. That is the part I wanted gone.</p>
+  <p data-mode="expert">A monotonic health pool makes the outcome legible long before the round resolves, which collapses the tail of the match into a known-loss state. Rune Rumble replaces the pool with a resettable five-state hit counter and moves the terminal condition to a positional act.</p>
+  <p>So there is no health bar. Each fighter has <strong>five hit squares</strong>. Land five confirmed hits and your rival drops for <strong>4.5 seconds</strong>. That is your window: get behind them and shove them into one of the arena's open manholes. Fall in, lose the round.</p>
+  <p>The catch that makes it a game rather than a trick: a downed fighter taps a button to get up, and they can be up in as little as <strong>2.1 seconds</strong>. Getting up <strong>restores all five hit squares</strong>. Every bit of damage you spent is gone. First to three rounds wins.</p>
+  <div class="card">
+    <h3 style="margin-top:0">What that changes</h3>
+    <ul>
+      <li>A player who is losing on damage is never out of it. The reset is total.</li>
+      <li>Hitting is setup, not scoring, so greedy offence is punished rather than rewarded.</li>
+      <li>The last second of a round is the loudest one, not the quietest.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="panel-sec">
+  <h2 data-mode="plain">Nothing is allowed to stall</h2>
+  <h2 data-mode="expert">Stall pressure: timed arena contraction</h2>
+  <p>A rule like that invites the obvious abuse: stand in a corner, refuse to engage, run the clock. Two things stop it.</p>
+  <p>At <strong>99 seconds</strong> the arena turns on both players. Both manholes widen and the floor itself shrinks, so there is less and less ground that is not a hole. A fight that was going nowhere resolves itself, and neither player gets to choose who it resolves against.</p>
+  <p>Guarding is not free either. Holding guard drains <strong>3 stamina per second</strong>, so a turtle runs out. A guard that was just raised parries, which rewards reacting instead of holding, and a grab goes straight through a guard, so blocking forever is a losing plan rather than a safe one.</p>
+</section>
+
+<section class="panel-sec">
+  <h2 data-mode="plain">Why punches and kicks feel different</h2>
+  <h2 data-mode="expert">Attack frame data and the finisher gate</h2>
+  <p>Punches start fast and do little. Kicks start slow and matter. Miss with either, or get your attack blocked, and you are stuck in recovery long enough to be hit for it.</p>
+  <p>The finisher that puts someone down is not a button you can mash: only the exact sequence <strong>punch, punch, kick</strong>, with every hit confirmed, earns it. A whiff anywhere in the chain and you start again.</p>
+  <h3>The specials</h3>
+  <ul>
+    <li>Ranged specials travel <strong>14.4 world units</strong> and print <code>CLANG!</code> when they hit a shield instead of a body.</li>
+    <li>Charging in the air takes <strong>0.28 s</strong>; on the ground it takes <strong>0.85 s</strong>, so going airborne is the aggressive option and standing still is the safe one.</li>
+    <li>Aim is <strong>fixed at release</strong>, with the vertical slope clamped from -0.6 to 0.3. Nothing tracks you after it is thrown, so dodging is a real skill and not a dice roll.</li>
+    <li>A charge cancels if you guard, punch, kick or special, and a melee hit interrupts it outright.</li>
+  </ul>
+  <p data-mode="plain">Every confirmed hit throws a rotating comic word on screen (POW!, BAM!, KAPOW! and seven more) with a combo count that keeps building while hits land inside a 0.9 second window. It is there so you can tell, at a glance and at speed, that a hit counted.</p>
+  <p data-mode="expert">Hit confirmation is surfaced through a rotating 10-word comic overlay with a combo counter on a 0.9 s refresh window, which gives the player a frame-accurate read on whether a hit registered without reading the counter directly.</p>
+</section>
+
+<section class="panel-sec">
+  <h2 data-mode="plain">How I know it works without a playtest</h2>
+  <h2 data-mode="expert">Verification: headless Unity batch-mode checks</h2>
+  <p>I did not have a room full of players, so I made the game test itself. Unity can run with no window at all, from the command line, and run a method inside the project. Every combat rule above has a check written against it.</p>
+  <p>The last full run, on 2026-10-27, put <strong>all 8 fighters through 11 combat cases each</strong> and came out like this:</p>
+  <div class="chart" role="img" aria-label="Checks in the 2026-10-27 verification run: 333 comic hit-word checks, 64 charge feedback checks, 16 counterplay checks, 413 total.">
+    <div class="bar-row"><span>Comic hit words</span><span class="bar-track"><span class="bar-fill" style="width:100%"></span></span><span class="n">333</span></div>
+    <div class="bar-row"><span>Charge feedback</span><span class="bar-track"><span class="bar-fill" style="width:19.2%"></span></span><span class="n">64</span></div>
+    <div class="bar-row"><span>Counterplay</span><span class="bar-track"><span class="bar-fill" style="width:4.8%"></span></span><span class="n">16</span></div>
+  </div>
+  <p><strong>413 checks in total, 0 logged exceptions.</strong> A native run of the built game stayed alive 18 seconds with a working set of 1.29 GB and threw nothing.</p>
+  <h3>The commands</h3>
+  <table>
+    <tr><th>Method</th><th>What it proves</th></tr>
+    <tr><td><code>GameSetup.Prepare</code></td><td>The scene and fighters build from scratch</td></tr>
+    <tr><td><code>GameValidation.RunDuelSaved</code></td><td>The shipped scene still plays a full duel</td></tr>
+    <tr><td><code>GameValidation.RunDuelFresh</code></td><td>A duel works from a rebuilt scene, not just the saved one</td></tr>
+    <tr><td><code>GameValidation.RunCounterplay</code></td><td>Guards, parries and grabs beat what they should beat</td></tr>
+    <tr><td><code>GameValidation.RunMidtermCombat</code></td><td>The 11 combat cases, per fighter</td></tr>
+    <tr><td><code>GameSetup.BuildWindows</code></td><td>The Windows build itself: 179 files, 946,771,068 bytes</td></tr>
+  </table>
+  <p>The build records a SHA-256 of its assembly and its scene, so I can tell whether the thing I shipped is the thing I tested.</p>
+</section>
+
+<section class="panel-sec">
+  <h2 data-mode="plain">What these checks do not prove</h2>
+  <h2 data-mode="expert">Known limitations</h2>
+  <p>This is the honest part, and it stays on the page.</p>
+  <div class="card">
+    <ul>
+      <li><strong>Feel is untested.</strong> Physical two-player and controller feel, and balance between the eight fighters, still need real playtesting. No automated check can tell me whether Ember is stronger than Marin in a human's hands.</li>
+      <li><strong>The combat fixture cheats on time.</strong> It uses a 600-second test-only round so a case has room to finish. The shipped game is 99 seconds, with the floor shrinking. The checks do not exercise the shrink under pressure.</li>
+      <li><strong>The build is unsigned</strong>, so Windows shows "Windows protected your PC" on first launch. The published SHA-256 is the only thing a player can check it against.</li>
+      <li><strong>No online play and no balance mode.</strong> Two players means two people on one keyboard or two controllers on one PC.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="panel-sec">
+  <h2 data-mode="plain">The roster and the arenas</h2>
+  <h2 data-mode="expert">Content: fighters, arenas and typefaces</h2>
+  <p>Eight fighters, one element each: <strong>Fern</strong> (vines), <strong>Ember</strong> (fire), <strong>Luna</strong> (frost), <strong>Bram</strong> (earth), <strong>Zephyr</strong> (wind), <strong>Volt</strong> (lightning), <strong>Nyx</strong> (shadow) and <strong>Marin</strong> (tides). The element changes what a special looks like and what the six-frame shield looks like when it eats one.</p>
+  <p>Six arenas: Cinder Quay, Moonlit Lake, Ember Grove, Skyward Ruins, Stormglass Causeway and Hollowroot Cistern. Each one places its two manholes differently, which is the only map knowledge that matters.</p>
+  <p>The game's three typefaces (Rumble Display, Rumble Signal, Rumble Read) are drawn from vector sources in <code>Tools/create_rumble_fonts.py</code> rather than licensed, so the HUD words and this page can share a face without a font bill.</p>
+  <figure>
+    <img src="media/shot-select.webp" alt="The character select screen, showing the eight fighters." loading="lazy" width="1280" height="720">
+    <figcaption>Character select. The element on each portrait is the only thing that changes a fighter's specials.</figcaption>
+  </figure>
+</section>
+
+<section class="panel-sec">
+  <h2 data-mode="plain">What I would do next</h2>
+  <h2 data-mode="expert">Backlog</h2>
+  <ul>
+    <li>Get it in front of two people on one couch and watch where the rules confuse them.</li>
+    <li>Sign the build, so the Windows warning stops costing downloads.</li>
+    <li>Record per-fighter win rates from real matches, then balance against data rather than against feel.</li>
+    <li>Extend the combat fixture to run inside the real 99-second round with the floor shrinking.</li>
+  </ul>
+</section>
+
+<section class="closing">
+  <h2>Play it</h2>
+  <p>Free, Windows 64-bit, 222 MB. One player against the CPU or two players on one PC.</p>
+  <p><a class="cta" href="index.html">Download Rune Rumble</a></p>
+</section>
+
+<footer class="site-foot">
+  <p>Built by John Andrei Martinez. <a href="https://johnandrei.vercel.app">More projects</a> · <a href="https://github.com/Zeref538/woodland-tumble">Source on GitHub</a></p>
+  <p>Figures on this page come from <code>Documentation/DELIVERY-v19.json</code> and <code>Documentation/BUILD-WINDOWS-v19.json</code> in the repository, verified 2026-10-27.</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var plain = document.getElementById('t-plain'), expert = document.getElementById('t-expert'), root = document.documentElement;
+  function set(view) {
+    root.setAttribute('data-view', view);
+    plain.setAttribute('aria-pressed', String(view === 'plain'));
+    expert.setAttribute('aria-pressed', String(view === 'expert'));
+    try { localStorage.setItem('rr-view', view); } catch (e) {}
+  }
+  plain.addEventListener('click', function () { set('plain'); });
+  expert.addEventListener('click', function () { set('expert'); });
+  try { var saved = localStorage.getItem('rr-view'); if (saved) set(saved); } catch (e) {}
+})();
+</script>
+</body>
+</html>
